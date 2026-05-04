@@ -1,0 +1,89 @@
+@startuml DiagramaObserverSensorCardiaco
+
+title Padrão Observer — Sensor de Batimetria Cardíaca
+
+package "java.util" {
+    abstract class Observable {
+        +addObserver(o: Observer)
+        +deleteObserver(o: Observer)
+        +notifyObservers()
+        #setChanged()
+    }
+
+    interface Observer {
+        +update(o: Observable, arg: Object)
+    }
+}
+
+package "padroescomportamentais.observer" {
+
+    class SensorCardiaco {
+        -paciente: String
+        -bpm: Integer
+        +SensorCardiaco(paciente: String)
+        +getPaciente(): String
+        +getBpm(): Integer
+        +registrarBatimento(bpm: Integer): void
+        +toString(): String
+    }
+
+    class MonitorHospitalar {
+        -descricao: String
+        -ultimaLeitura: String
+        +MonitorHospitalar(descricao: String)
+        +getUltimaLeitura(): String
+        +conectar(sensor: SensorCardiaco): void
+        +update(sensor: Observable, arg: Object): void
+    }
+
+    class AplicativoSaude {
+        -nomeApp: String
+        -ultimaNotificacao: String
+        +AplicativoSaude(nomeApp: String)
+        +getUltimaNotificacao(): String
+        +vincular(sensor: SensorCardiaco): void
+        +update(sensor: Observable, arg: Object): void
+    }
+
+    class AlertaEmergencia {
+        -BPM_MINIMO: int = 40
+        -BPM_MAXIMO: int = 150
+        -ultimoAlerta: String
+        +getUltimoAlerta(): String
+        +monitorar(sensor: SensorCardiaco): void
+        +update(sensor: Observable, arg: Object): void
+    }
+}
+
+SensorCardiaco --|> Observable
+MonitorHospitalar ..|> Observer
+AplicativoSaude ..|> Observer
+AlertaEmergencia ..|> Observer
+
+SensorCardiaco "1" o-- "0..*" Observer : notifica >
+
+note right of SensorCardiaco
+  Subject (Sujeito Observável)
+  Registra batimentos e notifica
+  todos os observadores conectados.
+end note
+
+note bottom of MonitorHospitalar
+  Observer concreto.
+  Exibe leitura no monitor
+  do hospital.
+end note
+
+note bottom of AplicativoSaude
+  Observer concreto.
+  Sincroniza dados com
+  aplicativo mobile.
+end note
+
+note bottom of AlertaEmergencia
+  Observer concreto.
+  Detecta bradicardia (< 40 bpm)
+  e taquicardia (> 150 bpm).
+end note
+
+@enduml
